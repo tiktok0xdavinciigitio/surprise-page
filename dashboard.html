@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة التحكم</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #101b35;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    .card {
+      max-width: 600px;
+      margin: 35px auto;
+      padding: 24px;
+      background: #1b2a4a;
+      border: 1px solid #c6a45c;
+      border-radius: 15px;
+    }
+    h2 { color: #e4c477; }
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+    input { border: 1px solid #c6a45c; }
+    button {
+      border: 0;
+      background: #c6a45c;
+      cursor: pointer;
+    }
+    .entry {
+      padding: 15px;
+      margin-top: 12px;
+      border: 1px solid #c6a45c;
+      border-radius: 8px;
+    }
+    a { color: #e4c477; }
+    #panel { display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h2>لوحة التحكم</h2>
+    <section id="login">
+      <p>سجل الدخول بحسابك</p>
+      <input id="email" type="email" placeholder="البريد الإلكتروني">
+      <input id="password" type="password" placeholder="كلمة المرور">
+      <button id="loginBtn">تسجيل الدخول</button>
+    </section>
+
+    <section id="panel">
+      <p>المواقع التي تمت مشاركتها بموافقة أصحابها</p>
+      <button id="logoutBtn">تسجيل الخروج</button>
+      <div id="locations">جاري تحميل البيانات...</div>
+    </section>
+    <p id="status"></p>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAT3lc-qASKCBPIOcPkX0Eb90wXI_r1Jc",
+      authDomain: "surprise-location.firebaseapp.com",
+      projectId: "surprise-location",
+      storageBucket: "surprise-location.firebasestorage.app",
+      messagingSenderId: "601476986084",
+      appId: "1:601476986084:web:dc86a860b20abbbd8668f1"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const ADMIN_UID = "kWJHhNMsevXNXrZQOcDt4mMTbfq2";
+
+    const status = document.getElementById("status");
+    const login = document.getElementById("login");
+    const panel = document.getElementById("panel");
+    const locations = document.getElementById("locations");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      status.textContent = "جاري تسجيل الدخول...";
+      try {
+        await auth.signInWithEmailAndPassword(
+          document.getElementById("email").value,
+          document.getElementById("password").value
+        );
+      } catch (e) {
+        status.textContent = "تعذر تسجيل الدخول. راجع البريد وكلمة المرور.";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => auth.signOut();
+
+    auth.onAuthStateChanged(async user => {
+      if (!user) {
+        login.style.display = "block";
+        panel.style.display = "none";
+        return;
+      }
+
+      if (user.uid !== ADMIN_UID) {
+        await auth.signOut();
+        status.textContent = "هذا الحساب غير مصرح له.";
+        return;
+      }
+
+      login.style.display = "none";
+      panel.style.display = "block";
+      loadLocations();
+    });
+
+    async function loadLocations() {
+      try {
+        const snapshot = await db.collection("sharedLocations")
+          .orderBy("sharedAt", "desc").get();
+
+        if (snapshot.empty) {
+          locations.textContent = "لا توجد مواقع تمت مشاركتها حتى الآن.";
+          return;
+        }
+
+        locations.innerHTML = "";
+
+        snapshot.forEach(doc => {
+          const item = doc.data();
+          const div = document.createElement("div");
+          div.className = "entry";
+
+          const title = document.createElement("p");
+          title.textContent = "موقع تمت مشاركته بموافقة صاحبه";
+
+          const time = document.createElement("p");
+          time.textContent = item.sharedAt?.toDate
+            ? item.sharedAt.toDate().toLocaleString("ar-EG")
+            : "وقت المشاركة غير متاح";
+
+          const link = document.createElement("a");
+          link.href = "https://www.google.com/maps?q="
+            + encodeURIComponent(item.latitude + "," + item.longitude);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "فتح الموقع على الخريطة";
+
+          div.append(title, time, link);
+          locations.appendChild(div);
+        });
+      } catch (e) {
+        locations.textContent = "تعذر تحميل المواقع. راجع قواعد قاعدة البيانات.";
+      }
+    }
+  </script>
+</body>
+</html>
