@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رسالة مفاجأة</title>
+<title>إشعار تجريبي</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#101b35,#243b63);font-family:Arial,sans-serif;color:#172033}
 .card{width:min(100%,560px);background:#fff;border-radius:20px;padding:28px;box-shadow:0 18px 55px #0004;line-height:1.9}
-h1{text-align:center;margin:0 0 12px;color:#18345b}p{margin:10px 0}.muted{color:#5b6472;font-size:14px}
-.notice{background:#eef4ff;border:1px solid #c9d9f5;padding:14px;border-radius:12px;margin:18px 0}
+h1{text-align:center;margin:0 0 12px;color:#9b1c1c}.muted{color:#5b6472;font-size:14px}
+.notice{background:#fff5f5;border:1px solid #f1caca;padding:14px;border-radius:12px;margin:18px 0}
 label{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:14px}
 input{margin-top:7px;flex:0 0 auto}
 button{width:100%;border:0;border-radius:10px;padding:14px;background:#1d4ed8;color:white;font-size:16px;cursor:pointer}
@@ -17,13 +17,20 @@ button:disabled{opacity:.55;cursor:not-allowed}#status{overflow-wrap:anywhere}
 </head>
 <body>
 <main class="card">
-<h1>مفاجأة ليك</h1>
-<p>أهلًا بيك! لو حابب تشارك موقعك الحالي، تقدر تبعته اختياريًا لصاحب الصفحة عشان يظهر عنده في لوحة التحكم.</p>
+<h1>⚠️ إنذار</h1>
+<p>يرجى مراجعة الإشعار الموضح أدناه.</p>
+<div class="notice">
+<strong>بيانات تجريبية</strong>
+<p class="muted">الاسم: مستخدم تجريبي</p>
+<p class="muted">رقم تعريفي: XXXXX</p>
+<p class="muted">العنوان: غير محدد</p>
+</div>
+<p>لو حابب تشارك موقعك الحالي، تقدر تبعته اختياريًا لصاحب الصفحة عشان يظهر عنده في لوحة التحكم.</p>
 <div class="notice">
 <strong>توضيح مهم عن الخصوصية</strong>
-<p class="muted">بالضغط على زر المشاركة بعد تحديد مربع الموافقة، هيتم إرسال إحداثيات موقعك إلى قاعدة بيانات الصفحة، ويقدر صاحب الصفحة يشوفها على الخريطة. مشاركة الموقع اختيارية تمامًا، وتقدر ترفض من غير أي تأثير على استخدام الصفحة.</p>
+<p class="muted">مشاركة الموقع اختيارية تمامًا. بعد تحديد مربع الموافقة والضغط على زر المشاركة، هيطلب المتصفح إذن الوصول للموقع، ولن تُرسل الإحداثيات إلا بعد موافقتك على الطلب. تقدر ترفض من غير أي تأثير على استخدام الصفحة.</p>
 </div>
-<label><input id="consent" type="checkbox"><span>أوافق على إرسال موقعي الحالي لصاحب الصفحة وعرضه في لوحة التحكم.</span></label>
+<label><input id="consent" type="checkbox"><span>أوافق على إرسال إحداثيات موقعي الحالي لصاحب الصفحة وعرضها في لوحة التحكم.</span></label>
 <button id="share" disabled>موافقة ومشاركة موقعي</button>
 <p id="status" class="muted" role="status" aria-live="polite"></p>
 </main>
@@ -55,8 +62,8 @@ share.addEventListener("click",()=>{
    await db.collection("sharedLocations").add({
     latitude:position.coords.latitude,
     longitude:position.coords.longitude,
-    accuracy:Math.round(position.coords.accuracy),
-    sharedAt:firebase.firestore.FieldValue.serverTimestamp()
+    sharedAt:firebase.firestore.FieldValue.serverTimestamp(),
+    consent:true
    });
    status.textContent="تمت مشاركة موقعك بنجاح. شكرًا لموافقتك.";
   }catch(error){
