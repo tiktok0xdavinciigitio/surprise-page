@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "kWJHhNMsevXNXrZQOcDt4mMTbfq2";
+    }
+
+    match /sharedLocations/{locationId} {
+      // A visitor can create only a minimal location record after opting in on the page.
+      allow create: if request.resource.data.keys().hasOnly([
+          "latitude", "longitude", "accuracy", "sharedAt"
+        ])
+        && request.resource.data.latitude is number
+        && request.resource.data.latitude >= -90
+        && request.resource.data.latitude <= 90
+        && request.resource.data.longitude is number
+        && request.resource.data.longitude >= -180
+        && request.resource.data.longitude <= 180
+        && request.resource.data.accuracy is number
+        && request.resource.data.accuracy >= 0
+        && request.resource.data.sharedAt == request.time;
+
+      // Only the designated admin account can read shared locations.
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
