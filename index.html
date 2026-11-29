@@ -2,81 +2,33 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Surprise Page</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      margin: 0;
-    }
-    .card {
-      background: #1e293b;
-      padding: 30px;
-      border-radius: 20px;
-      text-align: center;
-      width: min(90%, 400px);
-      box-sizing: border-box;
-    }
-    button {
-      padding: 14px 24px;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      background: #38bdf8;
-      color: #102030;
-      font-size: 18px;
-    }
-    #status { margin-top: 20px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إنذار</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eee;
+  padding: 20px;
+}
+.notice {
+  max-width: 600px;
+  margin: 30px auto;
+  background: white;
+  border: 2px solid #222;
+  padding: 30px;
+  border-radius: 8px;
+  line-height: 2;
+}
+h1 { text-align: center; border-bottom: 2px solid #222; padding-bottom: 15px; }
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>Surprise Page 🎉</h1>
-    <p>لو حابب تشارك موقعك، اضغط الزر بالأسفل.
-      مشاركة الموقع اختيارية.</p>
-    <button id="share">مشاركة موقعي</button>
-    <p id="status"></p>
-  </div>
-
-  <script>
-    const button = document.getElementById("share");
-    const status = document.getElementById("status");
-
-    button.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        status.textContent = "المتصفح لا يدعم مشاركة الموقع.";
-        return;
-      }
-
-      status.textContent = "بانتظار موافقتك على طلب الموقع.";
-
-      navigator.geolocation.getCurrentPosition(
-        position => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          const link = `https://maps.google.com/?q=${lat},${lng}`;
-
-          status.innerHTML = "";
-          const text = document.createElement("p");
-          text.textContent = "تم الحصول على الموقع بموافقتك.";
-          const a = document.createElement("a");
-          a.href = link;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = "فتح الموقع على الخريطة";
-          status.append(text, a);
-        },
-        () => {
-          status.textContent = "لم تتم مشاركة الموقع.";
-        }
-      );
-    });
-  </script>
+<div class="notice">
+<h1>إنذار</h1>
+<p><strong>الاسم:</strong> محمود محمد محمود عبدالحميد</p>
+<p><strong>الرقم القومي:</strong> 289112********</p>
+<p><strong>العنوان:</strong> 113 امتداد رمسيس 2، مدينة نصر ثان</p>
+</div>
 </body>
 </html>
