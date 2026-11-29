@@ -25,13 +25,16 @@ button:disabled{opacity:.55;cursor:not-allowed}#status{overflow-wrap:anywhere}
 <p class="muted">الرقم القومي: ٢٨٩١١*****</p>
 <p class="muted">العنوان: مدينة نصر – القاهرة</p>
 </div>
-<p>لو حابب تشارك موقعك الحالي، تقدر تبعته اختياريًا لصاحب الصفحة عشان يظهر عنده في لوحة التحكم.</p>
+<button id="details" type="button">عرض التفاصيل</button>
+<section id="locationDetails" hidden>
+<p>يمكنك مشاركة موقعك الحالي اختياريًا مع صاحب الصفحة ليظهر في لوحة التحكم.</p>
 <div class="notice">
 <strong>توضيح مهم عن الخصوصية</strong>
 <p class="muted">مشاركة الموقع اختيارية تمامًا. بعد تحديد مربع الموافقة والضغط على زر المشاركة، هيطلب المتصفح إذن الوصول للموقع، ولن تُرسل الإحداثيات إلا بعد موافقتك على الطلب. تقدر ترفض من غير أي تأثير على استخدام الصفحة.</p>
 </div>
 <label><input id="consent" type="checkbox"><span>أوافق على إرسال إحداثيات موقعي الحالي لصاحب الصفحة وعرضها في لوحة التحكم.</span></label>
 <button id="share" disabled>موافقة ومشاركة موقعي</button>
+</section>
 <p id="status" class="muted" role="status" aria-live="polite"></p>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -48,8 +51,11 @@ const firebaseConfig={
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 const consent=document.getElementById("consent");
+const details=document.getElementById("details");
+const locationDetails=document.getElementById("locationDetails");
 const share=document.getElementById("share");
 const status=document.getElementById("status");
+details.addEventListener("click",()=>{locationDetails.hidden=false;details.hidden=true;});
 consent.addEventListener("change",()=>{share.disabled=!consent.checked;});
 share.addEventListener("click",()=>{
  if(!consent.checked){status.textContent="لازم توافق الأول لو حابب تشارك موقعك.";return;}
