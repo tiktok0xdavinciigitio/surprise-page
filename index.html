@@ -6,29 +6,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إنذار</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #eee;
-  padding: 20px;
-}
-.notice {
-  max-width: 600px;
-  margin: 30px auto;
-  background: white;
-  border: 2px solid #222;
-  padding: 30px;
-  border-radius: 8px;
-  line-height: 2;
-}
-h1 { text-align: center; border-bottom: 2px solid #222; padding-bottom: 15px; }
+body{font-family:Arial;background:#eee;padding:20px}
+.notice{max-width:600px;margin:30px auto;background:white;border:2px solid #222;padding:25px;border-radius:8px;line-height:2}
+h1{text-align:center;border-bottom:2px solid #222;padding-bottom:15px}
+button{background:#1d4ed8;color:white;border:0;padding:13px 20px;border-radius:8px;font-size:16px;cursor:pointer;margin-top:12px}
+#details,#result{display:none;margin-top:20px}
+a{display:block;margin-top:15px}
 </style>
 </head>
 <body>
 <div class="notice">
 <h1>إنذار</h1>
-<p><strong>الاسم:</strong> محمود محمد محمود عبدالحميد</p>
-<p><strong>الرقم القومي:</strong> 289112********</p>
-<p><strong>العنوان:</strong> 113 امتداد رمسيس 2، مدينة نصر ثان</p>
+<p><b>الاسم:</b> محمود محمد محمود عبدالحميد</p>
+<p><b>الرقم القومي:</b> 289112********</p>
+<p><b>العنوان:</b> 113 امتداد رمسيس 2، مدينة نصر ثان</p>
+
+<button id="show">عرض التفاصيل</button>
+
+<div id="details">
+<p>يمكنك مشاركة موقعك الحالي اختياريًا لعرضه على الخريطة.</p>
+<button id="share">مشاركة موقعي</button>
+<p id="result"></p>
 </div>
+</div>
+
+<script>
+const details=document.getElementById("details");
+const result=document.getElementById("result");
+
+document.getElementById("show").onclick=()=>{
+  details.style.display="block";
+};
+
+document.getElementById("share").onclick=()=>{
+  if(!navigator.geolocation){
+    result.textContent="المتصفح لا يدعم تحديد الموقع.";
+    return;
+  }
+
+  result.textContent="بانتظار موافقتك من المتصفح...";
+  navigator.geolocation.getCurrentPosition(
+    p=>{
+      const lat=p.coords.latitude;
+      const lon=p.coords.longitude;
+      const link=document.createElement("a");
+      link.href=`https://maps.google.com/?q=${lat},${lon}`;
+      link.target="_blank";
+      link.rel="noopener noreferrer";
+      link.textContent="عرض موقعي على Google Maps";
+      result.textContent="تم تحديد موقعك بموافقتك.";
+      result.appendChild(link);
+    },
+    ()=>{result.textContent="لم تتم مشاركة الموقع.";}
+  );
+};
+</script>
 </body>
 </html>
