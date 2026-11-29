@@ -1,65 +1,74 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إنذار</title>
+<title>رسالة مفاجأة</title>
 <style>
-body{font-family:Arial;background:#eee;padding:20px}
-.notice{max-width:600px;margin:30px auto;background:white;border:2px solid #222;padding:25px;border-radius:8px;line-height:2}
-h1{text-align:center;border-bottom:2px solid #222;padding-bottom:15px}
-button{background:#1d4ed8;color:white;border:0;padding:13px 20px;border-radius:8px;font-size:16px;cursor:pointer;margin-top:12px}
-#details,#result{display:none;margin-top:20px}
-a{display:block;margin-top:15px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#101b35,#243b63);font-family:Arial,sans-serif;color:#172033}
+.card{width:min(100%,560px);background:#fff;border-radius:20px;padding:28px;box-shadow:0 18px 55px #0004;line-height:1.9}
+h1{text-align:center;margin:0 0 12px;color:#18345b}p{margin:10px 0}.muted{color:#5b6472;font-size:14px}
+.notice{background:#eef4ff;border:1px solid #c9d9f5;padding:14px;border-radius:12px;margin:18px 0}
+label{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:14px}
+input{margin-top:7px;flex:0 0 auto}
+button{width:100%;border:0;border-radius:10px;padding:14px;background:#1d4ed8;color:white;font-size:16px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}#status{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+<main class="card">
+<h1>مفاجأة ليك</h1>
+<p>أهلًا بيك! لو حابب تشارك موقعك الحالي، تقدر تبعته اختياريًا لصاحب الصفحة عشان يظهر عنده في لوحة التحكم.</p>
 <div class="notice">
-<h1>إنذار</h1>
-<p><b>الاسم:</b> محمود محمد محمود عبدالحميد</p>
-<p><b>الرقم القومي:</b> 289112********</p>
-<p><b>العنوان:</b> 113 امتداد رمسيس 2، مدينة نصر ثان</p>
-
-<button id="show">عرض التفاصيل</button>
-
-<div id="details">
-<p>يمكنك مشاركة موقعك الحالي اختياريًا لعرضه على الخريطة.</p>
-<button id="share">مشاركة موقعي</button>
-<p id="result"></p>
+<strong>توضيح مهم عن الخصوصية</strong>
+<p class="muted">بالضغط على زر المشاركة بعد تحديد مربع الموافقة، هيتم إرسال إحداثيات موقعك إلى قاعدة بيانات الصفحة، ويقدر صاحب الصفحة يشوفها على الخريطة. مشاركة الموقع اختيارية تمامًا، وتقدر ترفض من غير أي تأثير على استخدام الصفحة.</p>
 </div>
-</div>
-
+<label><input id="consent" type="checkbox"><span>أوافق على إرسال موقعي الحالي لصاحب الصفحة وعرضه في لوحة التحكم.</span></label>
+<button id="share" disabled>موافقة ومشاركة موقعي</button>
+<p id="status" class="muted" role="status" aria-live="polite"></p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const details=document.getElementById("details");
-const result=document.getElementById("result");
-
-document.getElementById("show").onclick=()=>{
-  details.style.display="block";
+const firebaseConfig={
+ apiKey:"AIzaSyAT3lc-qASKCBPIOcPkX0Eb90wXI_r1Jc",
+ authDomain:"surprise-location.firebaseapp.com",
+ projectId:"surprise-location",
+ storageBucket:"surprise-location.firebasestorage.app",
+ messagingSenderId:"601476986084",
+ appId:"1:601476986084:web:dc86a860b20abbbd8668f1"
 };
-
-document.getElementById("share").onclick=()=>{
-  if(!navigator.geolocation){
-    result.textContent="المتصفح لا يدعم تحديد الموقع.";
-    return;
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+const consent=document.getElementById("consent");
+const share=document.getElementById("share");
+const status=document.getElementById("status");
+consent.addEventListener("change",()=>{share.disabled=!consent.checked;});
+share.addEventListener("click",()=>{
+ if(!consent.checked){status.textContent="لازم توافق الأول لو حابب تشارك موقعك.";return;}
+ if(!navigator.geolocation){status.textContent="المتصفح لا يدعم تحديد الموقع.";return;}
+ share.disabled=true;
+ status.textContent="جاري طلب إذن الموقع من المتصفح...";
+ navigator.geolocation.getCurrentPosition(async position=>{
+  try{
+   status.textContent="تم تحديد موقعك، جاري إرساله...";
+   await db.collection("sharedLocations").add({
+    latitude:position.coords.latitude,
+    longitude:position.coords.longitude,
+    accuracy:Math.round(position.coords.accuracy),
+    sharedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   status.textContent="تمت مشاركة موقعك بنجاح. شكرًا لموافقتك.";
+  }catch(error){
+   console.error(error);
+   status.textContent="لم يتم إرسال الموقع. إعدادات قاعدة البيانات لم تسمح بالمشاركة حاليًا.";
+   share.disabled=false;
   }
-
-  result.textContent="بانتظار موافقتك من المتصفح...";
-  navigator.geolocation.getCurrentPosition(
-    p=>{
-      const lat=p.coords.latitude;
-      const lon=p.coords.longitude;
-      const link=document.createElement("a");
-      link.href=`https://maps.google.com/?q=${lat},${lon}`;
-      link.target="_blank";
-      link.rel="noopener noreferrer";
-      link.textContent="عرض موقعي على Google Maps";
-      result.textContent="تم تحديد موقعك بموافقتك.";
-      result.appendChild(link);
-    },
-    ()=>{result.textContent="لم تتم مشاركة الموقع.";}
-  );
-};
+ },error=>{
+  status.textContent=error.code===1?"رفضت إذن الموقع، ولم تتم مشاركة أي بيانات.":"تعذر تحديد الموقع. لم تتم مشاركة أي بيانات.";
+  share.disabled=false;
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
 </script>
 </body>
 </html>
