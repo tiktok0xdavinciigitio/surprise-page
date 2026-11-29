@@ -55,7 +55,6 @@
       <input id="password" type="password" placeholder="كلمة المرور">
       <button id="loginBtn">تسجيل الدخول</button>
     </section>
-
     <section id="panel">
       <p>المواقع التي تمت مشاركتها بموافقة أصحابها</p>
       <button id="logoutBtn">تسجيل الخروج</button>
@@ -67,6 +66,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyAT3lc-qASKCBPIOcPkX0Eb90wXI_r1Jc",
@@ -78,6 +78,7 @@
     };
 
     firebase.initializeApp(firebaseConfig);
+
     const auth = firebase.auth();
     const db = firebase.firestore();
 
@@ -90,13 +91,15 @@
 
     document.getElementById("loginBtn").onclick = async () => {
       status.textContent = "جاري تسجيل الدخول...";
+
       try {
         await auth.signInWithEmailAndPassword(
           document.getElementById("email").value,
           document.getElementById("password").value
         );
       } catch (e) {
-        status.textContent = "تعذر تسجيل الدخول. راجع البريد وكلمة المرور.";
+        status.textContent = "رمز الخطأ: " + e.code;
+        console.error(e);
       }
     };
 
@@ -134,6 +137,7 @@
 
         snapshot.forEach(doc => {
           const item = doc.data();
+
           const div = document.createElement("div");
           div.className = "entry";
 
@@ -155,8 +159,10 @@
           div.append(title, time, link);
           locations.appendChild(div);
         });
+
       } catch (e) {
         locations.textContent = "تعذر تحميل المواقع. راجع قواعد قاعدة البيانات.";
+        console.error(e);
       }
     }
   </script>
