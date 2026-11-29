@@ -2,177 +2,122 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إشعار تمثيلي</title>
-<style>
-* {box-sizing:border-box}
-body {
-  margin:0;
-  padding:25px 15px;
-  background:#101522;
-  font-family:Arial,sans-serif;
-  color:#222;
-}
-.card {
-  max-width:440px;
-  margin:30px auto;
-  background:#fff;
-  border-radius:14px;
-  overflow:hidden;
-  box-shadow:0 10px 35px #0006;
-}
-.header {
-  background:#202d43;
-  color:white;
-  padding:28px 15px;
-  text-align:center;
-}
-.header h2 {margin:0 0 10px}
-.header p {font-size:13px;margin:0}
-.content {padding:25px}
-.stamp {
-  border:2px solid #b38b45;
-  color:#9b7131;
-  padding:10px;
-  text-align:center;
-  font-weight:bold;
-  margin-bottom:20px;
-  border-radius:7px;
-}
-.warning {
-  background:#fff3df;
-  padding:13px;
-  border-radius:8px;
-  font-size:13px;
-  text-align:center;
-}
-.info {
-  padding:13px 0;
-  border-bottom:1px solid #eee;
-}
-.label {font-size:13px;color:#777}
-.value {font-weight:bold;margin-top:7px}
-button {
-  width:100%;
-  padding:15px;
-  border:0;
-  border-radius:8px;
-  background:#263957;
-  color:white;
-  font-size:16px;
-  cursor:pointer;
-  margin-top:15px;
-}
-#result {
-  text-align:center;
-  margin-top:20px;
-  line-height:1.8;
-}
-a {color:#1766ba}
-.footer {
-  background:#f4f4f4;
-  color:#777;
-  padding:15px;
-  text-align:center;
-  font-size:11px;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مشاركة الموقع</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #101b35;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      max-width: 420px;
+      width: 100%;
+      padding: 28px;
+      box-sizing: border-box;
+      background: #1b2a4a;
+      border: 1px solid #c6a45c;
+      border-radius: 16px;
+      text-align: center;
+    }
+    h2 { color: #e4c477; }
+    p { line-height: 1.8; }
+    label { display: block; text-align: right; margin: 20px 0; }
+    button {
+      background: #c6a45c;
+      color: #101b35;
+      border: 0;
+      padding: 13px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #status { margin-top: 18px; }
+  </style>
 </head>
-
 <body>
-<div class="card">
+  <main class="card">
+    <h2>مشاركة الموقع الجغرافي</h2>
+    <p>
+      هذه صفحة شخصية وليست تابعة لأي جهة حكومية.
+      إذا وافقت، سيتم إرسال موقعك الجغرافي إلى صاحب الصفحة.
+      مشاركة الموقع اختيارية ويمكنك رفضها.
+    </p>
 
-  <div class="header">
-    <h2>إشعار إلكتروني تجريبي</h2>
-    <p>محاكاة شكلية لإشعار إداري</p>
-  </div>
+    <label>
+      <input type="checkbox" id="consent">
+      أوافق على مشاركة موقعي الجغرافي مع صاحب الصفحة.
+    </label>
 
-  <div class="content">
+    <button id="share" disabled>مشاركة موقعي</button>
+    <p id="status" aria-live="polite"></p>
+  </main>
 
-    <div class="stamp">
-      نسخة تجريبية – غير رسمية
-    </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-    <div class="warning">
-      ⚠️ هذه الصفحة جزء من تجربة مقلب تمثيلية وليست صادرة عن الشرطة.
-    </div>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAT3lc-qASKCBPIOcPkX0Eb90wXI_r1Jc",
+      authDomain: "surprise-location.firebaseapp.com",
+      projectId: "surprise-location",
+      storageBucket: "surprise-location.firebasestorage.app",
+      messagingSenderId: "601476986084",
+      appId: "1:601476986084:web:dc86a860b20abbbd8668f1"
+    };
 
-    <div class="info">
-      <div class="label">الاسم</div>
-      <div class="value">محمود محمد محمود عبدالحميد</div>
-    </div>
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
 
-    <div class="info">
-      <div class="label">رقم الإشعار</div>
-      <div class="value">DEMO-2026-1182</div>
-    </div>
+    const consent = document.getElementById("consent");
+    const button = document.getElementById("share");
+    const status = document.getElementById("status");
 
-    <div class="info">
-      <div class="label">حالة الإشعار</div>
-      <div class="value">تجريبي – غير رسمي</div>
-    </div>
+    consent.addEventListener("change", () => {
+      button.disabled = !consent.checked;
+    });
 
-    <button onclick="locate()">
-      عرض التفاصيل
-    </button>
+    button.addEventListener("click", () => {
+      if (!consent.checked) return;
 
-    <div id="result"></div>
-  </div>
+      if (!navigator.geolocation) {
+        status.textContent = "المتصفح لا يدعم تحديد الموقع.";
+        return;
+      }
 
-  <div class="footer">
-    صفحة محاكاة تجريبية – لا تمثل أي جهة حكومية
-  </div>
-</div>
+      button.disabled = true;
+      status.textContent = "في انتظار إذن المتصفح لمشاركة الموقع...";
 
-<script>
-function locate() {
-  const result = document.getElementById("result");
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        try {
+          await db.collection("sharedLocations").add({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            sharedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            consent: true
+          });
 
-  if (!navigator.geolocation) {
-    result.textContent = "المتصفح لا يدعم تحديد الموقع.";
-    return;
-  }
-
-  result.textContent =
-    "سيطلب المتصفح إذن تحديد الموقع. لن تتم مشاركته دون موافقتك.";
-
-  navigator.geolocation.getCurrentPosition(
-    function(position) {
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
-      const map =
-        "https://maps.google.com/?q=" + lat + "," + lon;
-
-      result.innerHTML = `
-        <h3>تم تحديد الموقع بموافقتك</h3>
-        <a href="${map}" target="_blank">
-          عرض الموقع على الخريطة
-        </a>
-        <button id="share">مشاركة الموقع</button>
-      `;
-
-      document.getElementById("share").onclick =
-        async function() {
-          if (navigator.share) {
-            await navigator.share({
-              title: "موقعي",
-              url: map
-            });
-          } else {
-            await navigator.clipboard.writeText(map);
-            alert("تم نسخ رابط الموقع");
-          }
-        };
-    },
-    function() {
-      result.textContent =
-        "لم تتم الموافقة على تحديد الموقع.";
-    },
-    {enableHighAccuracy:true, timeout:15000}
-  );
-}
-</script>
-
+          status.textContent = "تمت مشاركة موقعك بنجاح.";
+        } catch (error) {
+          status.textContent = "تعذر إرسال الموقع. حاول مرة أخرى.";
+          button.disabled = false;
+        }
+      }, () => {
+        status.textContent = "لم تتم مشاركة الموقع. يمكنك اختيار الرفض.";
+        button.disabled = false;
+      }, {
+        enableHighAccuracy: false,
+        timeout: 15000
+      });
+    });
+  </script>
 </body>
 </html>
